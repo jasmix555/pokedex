@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useState } from 'react'
 
 import { Pokemon } from '../types/pokemon.types'
 import { fetchPokemonById } from '../api/pokemon.api'
-import { fetchEvolutionChain, fetchSpecies } from '../api/pokemonEvolution.api'
+import { DexEntry, fetchEvolutionChain, fetchSpecies, toDexEntry } from '../api/pokemonEvolution.api'
 import { mapPokemon } from '../utils/mapPokemon'
 import { POKE_BALL, fallbackTo, plainSprite, stillSprite } from '../utils/sprites'
 import { PokemonImage } from './PokemonImage'
@@ -38,6 +38,7 @@ export function PokemonPanel({ selectedId, onSelect }: Props) {
   const [attempt, setAttempt] = useState(0)
   const [evolutions, setEvolutions] = useState<Relative[]>([])
   const [forms, setForms] = useState<Relative[]>([])
+  const [entry, setEntry] = useState<DexEntry | null>(null)
   const [shiny, setShiny] = useState(false)
   const [gender, setGender] = useState<'male' | 'female'>('male')
 
@@ -57,10 +58,12 @@ export function PokemonPanel({ selectedId, onSelect }: Props) {
     let cancelled = false
     setEvolutions([])
     setForms([])
+    setEntry(null)
 
     async function load() {
       const data = await fetchSpecies(species!)
       if (cancelled) return
+      setEntry(toDexEntry(data))
       setForms(
         data.varieties.map(v => ({
           id: Number(v.pokemon.url.split('/').filter(Boolean).pop()),
@@ -72,7 +75,7 @@ export function PokemonPanel({ selectedId, onSelect }: Props) {
       if (!cancelled) setEvolutions(chain)
     }
 
-    load().catch(err => console.error('Failed to load evolutions and forms', err))
+    load().catch(err => console.error('Failed to load the entry, evolutions and forms', err))
     return () => { cancelled = true }
   }, [species])
 
@@ -173,6 +176,31 @@ export function PokemonPanel({ selectedId, onSelect }: Props) {
         </div>
 
         <div className="dex-scroll min-h-0 flex-1 space-y-4 overflow-y-auto p-3 short:flex-none short:overflow-visible">
+          <Section title="Pokédex entry">
+            {entry && (
+              <div className="mb-2 space-y-1 border-b-2 border-zinc-300 pb-2 text-sm">
+                <p className="text-zinc-600">{entry.genus}</p>
+                <p>{entry.text}</p>
+              </div>
+            )}
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+              <dt>Height</dt>
+              <dd>{pokemon.height ? `${(pokemon.height / 10).toFixed(1)} m` : '???'}</dd>
+              <dt>Weight</dt>
+              <dd>{pokemon.weight ? `${(pokemon.weight / 10).toFixed(1)} kg` : '???'}</dd>
+              <dt>Abilities</dt>
+              <dd>
+                {pokemon.abilities.length === 0 && '???'}
+                {pokemon.abilities.map(ability => (
+                  <span key={`${ability.name}-${ability.hidden}`} className="block">
+                    <span className="capitalize">{ability.name.replace(/-/g, ' ')}</span>
+                    {ability.hidden && <span className="text-zinc-600"> (hidden)</span>}
+                  </span>
+                ))}
+              </dd>
+            </dl>
+          </Section>
+
           <Section title="Base stats">
             <dl className="space-y-1">
               {pokemon.stats.map(stat => (

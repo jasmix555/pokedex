@@ -11,7 +11,10 @@ export interface PokemonResponse {
   id: number
   name: string
   species: { name: string }
+  height: number
+  weight: number
   cries?: { latest: string | null; legacy: string | null }
+  abilities: { is_hidden: boolean; ability: { name: string } }[]
 
   sprites: SpriteSet & {
     versions?: {

@@ -85,10 +85,31 @@ export async function fetchSpecies(speciesName: string) {
     throw new Error(`Species not found for: ${speciesName}`)
   }
 
-  return res.json() as Promise<{
-    evolution_chain?: { url: string }
-    varieties: { pokemon: NamedAPIResource }[]
-  }>
+  return res.json() as Promise<SpeciesResponse>
+}
+
+interface SpeciesResponse {
+  evolution_chain?: { url: string }
+  varieties: { pokemon: NamedAPIResource }[]
+  genera: { genus: string; language: NamedAPIResource }[]
+  flavor_text_entries: { flavor_text: string; language: NamedAPIResource; version: NamedAPIResource }[]
+}
+
+export interface DexEntry {
+  genus?: string
+  text?: string
+}
+
+// English entry, preferring Black/White and falling back to the newest game's
+export function toDexEntry({ genera, flavor_text_entries }: SpeciesResponse): DexEntry {
+  const english = flavor_text_entries.filter(f => f.language.name === 'en')
+  const entry = english.find(f => f.version.name === 'black') ?? english[english.length - 1]
+
+  return {
+    genus: genera.find(g => g.language.name === 'en')?.genus,
+    // The text keeps the game's line breaks and soft hyphens
+    text: entry?.flavor_text.replace(/\u00ad\s*/g, '').replace(/\s+/g, ' '),
+  }
 }
 
 export async function fetchEvolutionChain(evoUrl: string) {

@@ -34,4 +34,7 @@ export interface Pokemon {
   types: PokemonType[]
   stats: PokemonStat[]
   cry: string | null
+  height: number // decimetres
+  weight: number // hectograms
+  abilities: { name: string; hidden: boolean }[]
 }
