@@ -9,6 +9,7 @@ import { PokemonImage } from './PokemonImage'
 import { ShinyButton } from './ShinyButton'
 import { GenderButton } from './GenderButton'
 import { TypeBadge } from './TypeBadge'
+import { CryButton } from './CryButton'
 
 const STAT_LABELS: Record<string, string> = {
   hp: 'HP',
@@ -165,6 +166,7 @@ export function PokemonPanel({ selectedId, onSelect }: Props) {
                 <TypeBadge key={type} type={type} allTypes={pokemon.types} />
               ))}
               {pokemon.shinySprite && <ShinyButton shiny={shiny} onShinyChange={setShiny} />}
+              {pokemon.cry && <CryButton src={pokemon.cry} />}
               {pokemon.femaleSprite && <GenderButton gender={gender} onGenderChange={setGender} />}
             </div>
           </div>

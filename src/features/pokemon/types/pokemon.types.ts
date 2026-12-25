@@ -33,4 +33,5 @@ export interface Pokemon {
   shinyFemaleSprite?: string | null
   types: PokemonType[]
   stats: PokemonStat[]
+  cry: string | null
 }

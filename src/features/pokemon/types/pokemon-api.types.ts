@@ -11,6 +11,7 @@ export interface PokemonResponse {
   id: number
   name: string
   species: { name: string }
+  cries?: { latest: string | null; legacy: string | null }
 
   sprites: SpriteSet & {
     versions?: {
