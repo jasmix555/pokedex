@@ -108,3 +108,74 @@ a:hover {
 .pkdx-hinge {
   background: linear-gradient(90deg, var(--pkdx-red-darker), var(--pkdx-red-dark));
 }
+
+:root {
+  /* One pixel font everywhere, loaded in index.html */
+  font-family: "DotGothic16", system-ui, sans-serif;
+  line-height: 1.4;
+
+  /* Black/White Pokédex palette */
+  --dex-field: #575b62;
+  --dex-field-line: #50545a;
+  --dex-ink: #27272c;
+  --dex-paper: #f1f2ee;
+  --dex-green: #3f8615;
+  --dex-gold: #d9bd3f;
+  --dex-lime: #46c832;
+}
+
+/* Muted gray screen with the game's square grid */
+.dex-field {
+  background:
+    linear-gradient(var(--dex-field-line) 2px, transparent 2px) 0 0 / 16px 16px,
+    linear-gradient(90deg, var(--dex-field-line) 2px, transparent 2px) 0 0 / 16px 16px,
+    var(--dex-field);
+}
+
+/* Sprite window: green corner marks only, no backdrop */
+.dex-window {
+  --mark: linear-gradient(var(--dex-lime) 0 0);
+  background:
+    var(--mark) 0 0 / 28px 4px, var(--mark) 0 0 / 4px 28px,
+    var(--mark) 100% 0 / 28px 4px, var(--mark) 100% 0 / 4px 28px,
+    var(--mark) 0 100% / 28px 4px, var(--mark) 0 100% / 4px 28px,
+    var(--mark) 100% 100% / 28px 4px, var(--mark) 100% 100% / 4px 28px;
+  background-repeat: no-repeat;
+}
+
+.dex-hex {
+  clip-path: polygon(22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%, 0 50%);
+}
+
+.dex-shadow {
+  text-shadow: 1px 1px 0 rgb(0 0 0 / 0.55);
+}
+
+/* Slim game-style scrollbar: dark track, gold handle */
+.dex-scroll::-webkit-scrollbar {
+  width: 12px;
+}
+.dex-scroll::-webkit-scrollbar-track {
+  background: var(--dex-ink);
+}
+.dex-scroll::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  background: var(--dex-gold);
+  border: 2px solid var(--dex-ink);
+}
+.dex-scroll::-webkit-scrollbar-thumb:hover {
+  background: #fff;
+}
+/* Firefox has no ::-webkit-scrollbar */
+@supports not selector(::-webkit-scrollbar) {
+  .dex-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--dex-gold) var(--dex-ink);
+  }
+}
+
+/* Skip rendering the rows that are off screen */
+.dex-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 3rem;
+}
