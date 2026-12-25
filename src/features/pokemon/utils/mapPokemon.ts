@@ -23,5 +23,10 @@ export function mapPokemon(apiPokemon: PokemonResponse): Pokemon {
       name: stat.stat.name,
       value: stat.base_stat,
     })),
+    // "legacy" is the cry as the DS-era games played it; newer Pokémon only have "latest"
+    cry: apiPokemon.cries?.legacy ?? apiPokemon.cries?.latest ?? null,
+    height: apiPokemon.height,
+    weight: apiPokemon.weight,
+    abilities: apiPokemon.abilities.map(a => ({ name: a.ability.name, hidden: a.is_hidden })),
   }
 }
