@@ -6,8 +6,7 @@ const TYPE_IDS: PokemonType[] = [
   'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy',
 ]
 
-/** Type name badge from the games. Black/White has no Fairy, so that one is from X/Y. */
+/** Type name badge from X/Y, the first games to have all 18 types. */
 export function getTypeIcon(type: PokemonType): string {
-  const game = type === 'fairy' ? 'generation-vi/x-y' : 'generation-v/black-white'
-  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/${game}/${TYPE_IDS.indexOf(type) + 1}.png`
+  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-vi/x-y/${TYPE_IDS.indexOf(type) + 1}.png`
 }
