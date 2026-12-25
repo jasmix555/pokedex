@@ -75,7 +75,7 @@ export function PokemonPanel({ selectedId, onSelect }: Props) {
     return () => { cancelled = true }
   }, [species])
 
-  const frame = 'flex min-h-0 flex-col overflow-hidden rounded-lg border-4 border-[var(--dex-ink)] bg-[var(--dex-paper)] text-[var(--dex-ink)]'
+  const frame = 'flex min-h-0 flex-1 flex-col overflow-hidden rounded bg-[var(--dex-paper)] text-[var(--dex-ink)]'
 
   if (!pokemon) {
     return (
@@ -141,7 +141,7 @@ export function PokemonPanel({ selectedId, onSelect }: Props) {
       {/* Keyed so a newly chosen Pokémon starts at the top */}
       <div
         key={pokemon.id}
-        className={`flex min-h-0 flex-1 flex-col transition-opacity ${isStale && !failed ? 'opacity-50' : ''}`}
+        className={`dex-scroll flex min-h-0 flex-1 flex-col transition-opacity short:overflow-y-auto ${isStale && !failed ? 'opacity-50' : ''}`}
       >
         {/* Sprite area stays put; only what is below it scrolls */}
         <div className="flex shrink-0 items-start gap-3 border-b-4 border-[var(--dex-ink)] p-3 md:flex-col md:items-stretch md:gap-2">
@@ -170,7 +170,7 @@ export function PokemonPanel({ selectedId, onSelect }: Props) {
           </div>
         </div>
 
-        <div className="dex-scroll min-h-0 flex-1 space-y-4 overflow-y-auto p-3">
+        <div className="dex-scroll min-h-0 flex-1 space-y-4 overflow-y-auto p-3 short:flex-none short:overflow-visible">
           <Section title="Base stats">
             <dl className="space-y-1">
               {pokemon.stats.map(stat => (
