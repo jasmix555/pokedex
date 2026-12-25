@@ -1,215 +1,131 @@
-'use client'
+import { useMemo, useRef, useState } from 'react'
 
-import { useRef, useState, useEffect, useCallback } from 'react'
-
-import { usePokemonList } from './hooks/usePokemonList'
-import { usePokemonSearch } from './hooks/usePokemonSearch'
-
-import { PokemonGrid } from './components/PokemonGrid'
+import { usePokemonIndex } from './hooks/usePokemon'
+import { PokemonList } from './components/PokemonList'
+import { PokemonPanel } from './components/PokemonPanel'
 import { PokemonSearch } from './components/PokemonSearch'
-import { PokemonModal } from './components/PokemonModal'
 import { PokemonFilter } from './components/PokemonFilter'
-import { PokedexFrame } from './components/PokedexFrame'
+import { DeviceBase } from './components/DeviceBase'
+import { closestNames } from './utils/closestNames'
 
-import { Pokemon } from './types/pokemon.types'
 import { GENERATIONS, GenerationKey } from '@/constants/generations'
 import { ScrollToTopButton } from '@/components/ScrollToTopButton'
 
+const LAST_SPECIES_ID = 1025
+
 export default function PokedexPage() {
-  /* ----------------------------------------
-   * Data sources
-   * ---------------------------------------- */
   const [search, setSearch] = useState('')
-  const [modalStack, setModalStack] = useState<Pokemon[]>([])
   const [generation, setGeneration] = useState<GenerationKey>('all')
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  const { index, failed, retry } = usePokemonIndex()
 
-  const {
-    pokemon,
-    isLoading: isListLoading,
-    error,
-    loadMore,
-    hasMore,
-    retry,
-  } = usePokemonList({ limit: 20, range: GENERATIONS[generation].range })
+  const { label: region, range } = GENERATIONS[generation]
+  const query = search.trim().toLowerCase().replace(/\s+/g, '-')
 
-  const [pokemonGenders, setPokemonGenders] = useState<Map<number, 'male' | 'female'>>(new Map())
-  const [pokemonShinies, setPokemonShinies] = useState<Map<number, boolean>>(new Map())
-
-  const selectedPokemon = modalStack.length > 0 ? modalStack[modalStack.length - 1] : null
-  const modalGender = selectedPokemon ? pokemonGenders.get(selectedPokemon.id) || 'male' : 'male'
-  const modalShiny = selectedPokemon ? pokemonShinies.get(selectedPokemon.id) ?? false : false
-
-  const handleShinyChange = useCallback((pokemonId: number, shiny: boolean) => {
-    setPokemonShinies(prev => new Map(prev).set(pokemonId, shiny))
-  }, [])
-
-  const openPokemonModal = (pokemon: Pokemon, gender: 'male' | 'female', keepHistory = false) => {
-    setPokemonGenders(prev => new Map(prev.set(pokemon.id, gender)))
-    setModalStack(prev => keepHistory ? [...prev, pokemon] : [pokemon])
-  }
-
-  const closePokemonModal = () => {
-    setModalStack([])
-  }
-
-  const updatePokemonGender = useCallback((pokemonId: number, gender: 'male' | 'female') => {
-    setPokemonGenders(prev => new Map(prev.set(pokemonId, gender)))
-  }, [])
-
-  const {
-    isSearching,
-    isLoading: isSearchLoading,
-    results: searchResults,
-    similarNames,
-  } = usePokemonSearch(search)
-
-  /* ----------------------------------------
-   * Derived data
-   * ---------------------------------------- */
-  const displayPokemon = (() => {
-    const range = GENERATIONS[generation].range
-
-    if (isSearching) {
-      // Filter search results by current generation
-      if (!range) return searchResults
-
-      const [min, max] = range
-      return searchResults.filter(p => p.id >= min && p.id <= max)
+  const { shown, outside, suggestions } = useMemo(() => {
+    const inRegion = (id: number) => !range || (id >= range[0] && id <= range[1])
+    // Browsing lists one entry per species; searching also finds alternate forms
+    const matches = index.filter(p => (query ? p.name.includes(query) : p.id <= LAST_SPECIES_ID))
+    return {
+      shown: matches.filter(p => inRegion(p.id)),
+      outside: query ? matches.filter(p => !inRegion(p.id)) : [],
+      suggestions: query && matches.length === 0 ? closestNames(query, index.map(p => p.name)) : [],
     }
+  }, [index, query, range])
 
-    // In browse mode the list hook already loads only the selected
-    // generation's range, so no extra filtering is needed.
-    return pokemon
-  })()
+  const scrollListToTop = () => listRef.current?.scrollTo({ top: 0 })
 
-  // Results outside current generation with their generation info
-  const similarFinds = (() => {
-    if (!isSearching || generation === 'all') return []
-
-    const range = GENERATIONS[generation].range
-    if (!range) return []
-
-    const [min, max] = range
-    const outside = searchResults.filter(p => p.id < min || p.id > max)
-
-    // Map each Pokémon to its generation
-    return outside.map(pokemon => {
-      let foundGen: typeof GENERATIONS[keyof typeof GENERATIONS] | null = null
-
-      for (const [, gen] of Object.entries(GENERATIONS)) {
-        if (gen.range && pokemon.id >= gen.range[0] && pokemon.id <= gen.range[1]) {
-          foundGen = gen
-          break
-        }
-      }
-
-      return {
-        pokemon,
-        generationLabel: foundGen?.label || 'Unknown',
-      }
-    })
-  })()
-
-  /* ----------------------------------------
-   * Derived loading state
-   * ---------------------------------------- */
-  const isGridLoading = isSearching
-    ? isSearchLoading && searchResults.length === 0
-    : isListLoading && pokemon.length === 0
-
-  /* ----------------------------------------
-   * Infinite scroll (browse mode only)
-   * ---------------------------------------- */
-  const sentinelRef = useRef<HTMLDivElement | null>(null)
-
-  useEffect(() => {
-    if (isSearching) return
-    if (!sentinelRef.current) return
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !isListLoading) {
-          loadMore()
-        }
-      },
-      { rootMargin: '200px' }
-    )
-
-    observer.observe(sentinelRef.current)
-    return () => observer.disconnect()
-  }, [isSearching, isListLoading, loadMore])
-
-  /* ----------------------------------------
-   * Error state (only when nothing loaded)
-   * ---------------------------------------- */
-  if (error && pokemon.length === 0) {
-    return (
-      <PokedexFrame>
-        <div className="flex flex-col items-center gap-4 py-12 text-center">
-          <div className="h-14 w-14 rounded-full border-4 border-zinc-400 bg-zinc-200" />
-          <p className="pkdx-font text-[10px] leading-relaxed text-zinc-700">
-            CONNECTION LOST
-          </p>
-          <p className="max-w-xs text-sm text-zinc-500">
-            Couldn't reach the Pokémon network. Check your connection and try
-            again.
-          </p>
-          <button
-            type="button"
-            onClick={retry}
-            className="rounded-full bg-[var(--pkdx-red)] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--pkdx-red-dark)]"
-          >
-            Retry
-          </button>
-        </div>
-      </PokedexFrame>
-    )
-  }
-
-  /* ----------------------------------------
-   * Render
-   * ---------------------------------------- */
   return (
-    <>
-      <PokedexFrame
-        controls={
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-            <PokemonSearch value={search} onChange={setSearch} />
-            <PokemonFilter value={generation} onChange={setGeneration} />
+    <div className="dex-field h-dvh p-2 pb-3 md:p-4">
+      <div className="dex-device relative mx-auto flex h-full max-w-5xl flex-col p-2 md:p-3">
+        {/* Two screens: stacked on phones, side by side when there is room */}
+        <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-2 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:grid-rows-[minmax(0,1fr)] short:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] short:grid-rows-[minmax(0,1fr)]">
+          <div className="dex-screen flex min-h-0 flex-col">
+            <PokemonPanel selectedId={selectedId} onSelect={setSelectedId} />
           </div>
-        }
-      >
-        <PokemonGrid
-          pokemon={displayPokemon}
-          isLoading={isGridLoading}
-          onSelect={(pokemon: Pokemon, gender: 'male' | 'female') => openPokemonModal(pokemon, gender)}
-          pokemonGenders={pokemonGenders}
-          onGenderChange={updatePokemonGender}
-          pokemonShinies={pokemonShinies}
-          onShinyChange={handleShinyChange}
-          similarFinds={similarFinds}
-          currentGen={GENERATIONS[generation].label}
-          similarNames={similarNames}
-          searchQuery={search}
-        />
 
-        {/* Infinite scroll sentinel */}
-        {!isSearching && hasMore && (
-          <div ref={sentinelRef} aria-hidden className="h-1" />
-        )}
-      </PokedexFrame>
+          <div className="dex-screen flex min-h-0 flex-col">
+            <div className="dex-field flex min-h-0 flex-1 flex-col overflow-hidden rounded">
+              <header className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-[var(--dex-ink)] p-2 text-white">
+                <h1 className="dex-shadow sr-only border-l-4 border-[var(--dex-gold)] pl-2 text-xl md:not-sr-only md:pl-2 short:sr-only">
+                  {generation === 'all' ? 'National' : region} Pokédex
+                </h1>
+                <div className="flex min-w-60 flex-1 gap-2">
+                  <PokemonSearch
+                    value={search}
+                    onChange={value => { setSearch(value); scrollListToTop() }}
+                    className="min-w-0 flex-1"
+                  />
+                  <PokemonFilter
+                    value={generation}
+                    onChange={value => { setGeneration(value); scrollListToTop() }}
+                  />
+                </div>
+              </header>
 
-      <PokemonModal
-        pokemon={selectedPokemon}
-        onClose={closePokemonModal}
-        onOpenEvolution={(pokemon: Pokemon, gender: 'male' | 'female') => openPokemonModal(pokemon, gender, true)}
-        initialGender={modalGender}
-        onGenderChange={updatePokemonGender}
-        initialShiny={modalShiny}
-        onShinyChange={handleShinyChange}
-      />
+              <section aria-label="Pokémon list" className="relative min-h-0 flex-1 p-1">
+                <div ref={listRef} className="dex-scroll h-full overflow-y-auto pr-1">
+                  {failed && (
+                    <Notice>
+                      Couldn't reach PokéAPI. Check your connection.{' '}
+                      <button type="button" onClick={retry} className="cursor-pointer underline">
+                        Try again
+                      </button>
+                    </Notice>
+                  )}
 
-      <ScrollToTopButton/>
-    </>
+                  <PokemonList entries={shown} selectedId={selectedId} onSelect={setSelectedId} />
+
+                  {index.length > 0 && shown.length === 0 && (
+                    <Notice>
+                      {outside.length > 0
+                        ? `Not in ${region}.`
+                        : `No Pokémon called "${search}".`}
+                      {suggestions.length > 0 && (
+                        <span className="mt-1 block">
+                          Did you mean{' '}
+                          {suggestions.map(name => (
+                            <button
+                              key={name}
+                              type="button"
+                              onClick={() => setSearch(name)}
+                              className="mr-2 cursor-pointer capitalize underline"
+                            >
+                              {name.replace(/-/g, ' ')}
+                            </button>
+                          ))}
+                        </span>
+                      )}
+                    </Notice>
+                  )}
+
+                  {outside.length > 0 && (
+                    <>
+                      <p className="dex-shadow my-2 text-sm text-white">Found outside {region}</p>
+                      <PokemonList entries={outside} selectedId={selectedId} onSelect={setSelectedId} />
+                    </>
+                  )}
+                </div>
+
+                <ScrollToTopButton target={listRef} />
+              </section>
+
+              <footer className="bg-[var(--dex-ink)] px-3 py-1 text-right text-sm text-white">
+                {index.length === 0 ? (failed ? 'Offline' : 'Loading…') : `${shown.length} Pokémon`}
+              </footer>
+            </div>
+          </div>
+        </main>
+
+        <DeviceBase />
+      </div>
+    </div>
+  )
+}
+
+function Notice({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="mb-2 rounded bg-[var(--dex-paper)] px-3 py-2 text-sm text-[var(--dex-ink)]">{children}</p>
   )
 }

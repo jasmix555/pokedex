@@ -1,110 +1,123 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700;800&display=swap');
+/* Phones held sideways: too short for the decoration and a pinned sprite */
+@custom-variant short (@media (max-height: 500px));
 
 :root {
-  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+  /* One pixel font everywhere, loaded in index.html */
+  font-family: "DotGothic16", system-ui, sans-serif;
+  line-height: 1.4;
 
-  /* Pokédex palette */
-  --pkdx-red: #dc0a2d;
-  --pkdx-red-dark: #a3071f;
-  --pkdx-red-darker: #7d0518;
-  --pkdx-lens: #38bdf8;
-  --pkdx-lens-deep: #0e7fb8;
-  --pkdx-screen: #e9efe4;
-  --pkdx-screen-edge: #c4ccbe;
+  /* Black/White Pokédex palette */
+  --dex-field: #575b62;
+  --dex-field-line: #50545a;
+  --dex-ink: #27272c;
+  --dex-paper: #f1f2ee;
+  --dex-green: #3f8615;
+  --dex-gold: #d9bd3f;
+  --dex-lime: #46c832;
+  --dex-outline: #1d1e22;
+  --dex-accent: #e4572e;
 }
 
 body {
   margin: 0;
   min-width: 320px;
-  min-height: 100vh;
-  /* Ambient backdrop behind the device */
+  background: var(--dex-ink);
+}
+
+/* Muted gray screen with the game's square grid */
+.dex-field {
   background:
-    radial-gradient(circle at 50% 0%, #4a4f57 0%, #2b2e33 55%, #1c1e22 100%) fixed;
-  color: #1f2937;
+    linear-gradient(var(--dex-field-line) 2px, transparent 2px) 0 0 / 16px 16px,
+    linear-gradient(90deg, var(--dex-field-line) 2px, transparent 2px) 0 0 / 16px 16px,
+    var(--dex-field);
 }
 
-a {
-  text-decoration: none;
-}
-a:hover {
-  text-decoration: underline;
-}
-
-/* ---------- Pokédex device chrome ---------- */
-
-.pkdx-font {
-  font-family: "Press Start 2P", "Inter", sans-serif;
-}
-
-.pkdx-device {
-  background: linear-gradient(180deg, var(--pkdx-red) 0%, var(--pkdx-red-dark) 100%);
-  border: 3px solid var(--pkdx-red-darker);
+/* Unova Pokédex shell: slate body with visible thickness */
+.dex-device {
+  border: 3px solid var(--dex-outline);
+  border-radius: 20px;
+  background: linear-gradient(160deg, #a2a5ac 0%, #7b7e86 35%, #65686f 100%);
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -10px 24px rgba(0, 0, 0, 0.35),
-    0 30px 60px -20px rgba(0, 0, 0, 0.7);
+    inset 0 2px 0 rgb(255 255 255 / 0.45),
+    0 5px 0 #43454b,
+    0 7px 0 var(--dex-outline),
+    0 18px 30px rgb(0 0 0 / 0.45);
 }
 
-/* The big round blue lens, top-left */
-.pkdx-lens {
-  background: radial-gradient(circle at 35% 30%, #bfeaff 0%, var(--pkdx-lens) 38%, var(--pkdx-lens-deep) 100%);
-  box-shadow:
-    inset 0 0 0 3px rgba(255, 255, 255, 0.15),
-    inset -6px -6px 14px rgba(0, 0, 0, 0.35),
-    0 2px 4px rgba(0, 0, 0, 0.4);
+/* One of its two screens, in a black bezel */
+.dex-screen {
+  border: 2px solid var(--dex-outline);
+  border-radius: 10px;
+  background: #131417;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.3);
+  padding: 8px;
 }
-.pkdx-lens::after {
+
+/* Green side switches */
+.dex-device::before,
+.dex-device::after {
   content: "";
   position: absolute;
-  top: 16%;
-  left: 18%;
-  width: 30%;
-  height: 22%;
-  background: rgba(255, 255, 255, 0.85);
-  border-radius: 9999px;
-  filter: blur(1px);
+  bottom: 30%;
+  width: 6px;
+  height: 36px;
+  background: var(--dex-lime);
+  border: 2px solid var(--dex-outline);
+  border-radius: 3px;
+}
+.dex-device::before {
+  left: -5px;
+}
+.dex-device::after {
+  right: -5px;
 }
 
-/* Small indicator lights */
-.pkdx-light {
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.55),
-    inset -1px -1px 3px rgba(0, 0, 0, 0.4),
-    0 0 8px 1px currentColor;
-}
-
-.pkdx-blink {
-  animation: pkdx-blink 2.4s ease-in-out infinite;
-}
-@keyframes pkdx-blink {
-  0%, 90%, 100% { opacity: 1; }
-  45% { opacity: 0.45; }
-}
-
-/* The recessed LCD screen that holds the content */
-.pkdx-screen {
+/* Sprite window: green corner marks only, no backdrop */
+.dex-window {
+  --mark: linear-gradient(var(--dex-lime) 0 0);
   background:
-    repeating-linear-gradient(0deg, rgba(0,0,0,0.018) 0px, rgba(0,0,0,0.018) 1px, transparent 1px, transparent 3px),
-    linear-gradient(180deg, #f3f7ef 0%, var(--pkdx-screen) 100%);
-  border: 3px solid var(--pkdx-screen-edge);
-  box-shadow:
-    inset 0 3px 10px rgba(0, 0, 0, 0.18),
-    inset 0 -2px 0 rgba(255, 255, 255, 0.6);
+    var(--mark) 0 0 / 28px 4px, var(--mark) 0 0 / 4px 28px,
+    var(--mark) 100% 0 / 28px 4px, var(--mark) 100% 0 / 4px 28px,
+    var(--mark) 0 100% / 28px 4px, var(--mark) 0 100% / 4px 28px,
+    var(--mark) 100% 100% / 28px 4px, var(--mark) 100% 100% / 4px 28px;
+  background-repeat: no-repeat;
 }
 
-/* Dark bezel framing the screen */
-.pkdx-bezel {
-  background: linear-gradient(180deg, #2c2f35 0%, #1c1e22 100%);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+.dex-hex {
+  clip-path: polygon(22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%, 0 50%);
 }
 
-/* The hinge column running down the left edge of the lower half */
-.pkdx-hinge {
-  background: linear-gradient(90deg, var(--pkdx-red-darker), var(--pkdx-red-dark));
+.dex-shadow {
+  text-shadow: 1px 1px 0 rgb(0 0 0 / 0.55);
+}
+
+/* Slim game-style scrollbar: dark track, gold handle */
+.dex-scroll::-webkit-scrollbar {
+  width: 12px;
+}
+.dex-scroll::-webkit-scrollbar-track {
+  background: var(--dex-ink);
+}
+.dex-scroll::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  background: var(--dex-gold);
+  border: 2px solid var(--dex-ink);
+}
+.dex-scroll::-webkit-scrollbar-thumb:hover {
+  background: #fff;
+}
+/* Firefox has no ::-webkit-scrollbar */
+@supports not selector(::-webkit-scrollbar) {
+  .dex-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--dex-gold) var(--dex-ink);
+  }
+}
+
+/* Skip rendering the rows that are off screen */
+.dex-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 3rem;
 }

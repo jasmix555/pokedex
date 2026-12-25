@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
+import { animatedSprite, plainSprite } from '../utils/sprites'
 
 interface PokemonImageProps {
   src?: string | null
@@ -9,17 +10,28 @@ interface PokemonImageProps {
 }
 
 export function PokemonImage({ src, alt, className, pokemonId }: PokemonImageProps) {
+  // Requested sprite, then the plain animated one, then the still PNG
   const fallbackList = [
-    src,
-    pokemonId
-      ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonId}.png`
-      : null,
-  ].filter(Boolean) as string[]
+    ...new Set(
+      [
+        src,
+        pokemonId ? animatedSprite(pokemonId) : null,
+        pokemonId ? plainSprite(pokemonId) : null,
+      ].filter(Boolean) as string[]
+    ),
+  ]
 
   const [index, setIndex] = useState(0)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [scale, setScale] = useState(1)
   const imgRef = useRef<HTMLImageElement | null>(null)
+
+  // Animated sprites are cropped tight; scale them as if on the still sprites' 96px canvas
+  const markLoaded = useCallback((img: HTMLImageElement) => {
+    setScale(Math.min(1, Math.max(img.naturalWidth, img.naturalHeight) / 96))
+    setLoaded(true)
+  }, [])
 
   // Reset state whenever the sprite source changes
   useEffect(() => {
@@ -54,12 +66,12 @@ export function PokemonImage({ src, alt, className, pokemonId }: PokemonImagePro
 
     if (img.complete) {
       if (img.naturalWidth > 0) {
-        setLoaded(true)
+        markLoaded(img)
       } else {
         handleError()
       }
     }
-  }, [currentSrc, index, handleError])
+  }, [currentSrc, index, handleError, markLoaded])
 
   return (
     <div className={`relative overflow-hidden rounded-xl ${className}`}>
@@ -72,10 +84,11 @@ export function PokemonImage({ src, alt, className, pokemonId }: PokemonImagePro
           loading="eager"
           decoding="async"
           draggable={false}
-          className={`h-full w-full object-contain transition-opacity duration-300 ${
+          className={`h-full w-full object-contain [image-rendering:pixelated] transition-opacity duration-300 ${
             loaded ? 'opacity-100' : 'opacity-0'
           }`}
-          onLoad={() => setLoaded(true)}
+          style={{ scale }}
+          onLoad={e => markLoaded(e.currentTarget)}
           onError={handleError}
         />
       )}

@@ -78,28 +78,24 @@ function formatEvolutionDetail(detail: EvolutionDetail) {
   return parts.join(' • ')
 }
 
-export async function fetchPokemonEvolutionChain(pokemonKey: number | string) {
-  // pokemonKey can be "venusaur" or 3 or "deoxys-attack"
-  const key = String(pokemonKey)
-  const speciesKey = key.includes('-') ? key.split('-')[0] : key
+export async function fetchSpecies(speciesName: string) {
+  const res = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${speciesName}/`)
 
-  const speciesRes = await fetch(
-    `https://pokeapi.co/api/v2/pokemon-species/${speciesKey}/`
-  )
-
-  if (!speciesRes.ok) {
-    throw new Error(`Species not found for: ${speciesKey}`)
+  if (!res.ok) {
+    throw new Error(`Species not found for: ${speciesName}`)
   }
 
-  const species = await speciesRes.json()
+  return res.json() as Promise<{
+    evolution_chain?: { url: string }
+    varieties: { pokemon: NamedAPIResource }[]
+  }>
+}
 
-  const evoUrl: string | undefined = species?.evolution_chain?.url
-  if (!evoUrl) return []
-
+export async function fetchEvolutionChain(evoUrl: string) {
   const evoRes = await fetch(evoUrl)
 
   if (!evoRes.ok) {
-    throw new Error(`Evolution chain fetch failed for: ${speciesKey}`)
+    throw new Error('Evolution chain fetch failed')
   }
 
   const evoData = await evoRes.json()

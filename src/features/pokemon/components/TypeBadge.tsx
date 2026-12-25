@@ -2,16 +2,13 @@ import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { PokemonType } from '../types/pokemon.types'
 import { getTypeIcon } from '../utils/typeIcon'
-import { getTypeColor } from '../utils/typeColor'
 import { getDefensiveMatchups } from '../utils/typeChart'
 
 function TypePill({ type, multiplier }: { type: PokemonType; multiplier: string }) {
-  const color = getTypeColor(type)
   return (
-    <span className={`inline-flex items-center gap-1 ${color.bg} ${color.text} px-2 py-0.5 rounded-full text-[10px] font-semibold`}>
-      <img src={getTypeIcon(type)} alt={type} className="h-3 w-3" />
-      {type}
-      <span className="opacity-75">{multiplier}</span>
+    <span className="inline-flex items-center gap-1 text-xs">
+      <img src={getTypeIcon(type)} alt={type} className="h-4 [image-rendering:pixelated]" />
+      {multiplier}
     </span>
   )
 }
@@ -26,7 +23,6 @@ export function TypeBadge({ type, allTypes }: Props) {
   const [popoverStyle, setPopoverStyle] = useState<React.CSSProperties>({})
   const buttonRef = useRef<HTMLButtonElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
-  const color = getTypeColor(type)
   const { weaknesses, resistances, immunities } = getDefensiveMatchups(allTypes)
 
   useEffect(() => {
@@ -84,7 +80,6 @@ export function TypeBadge({ type, allTypes }: Props) {
     <div
       ref={popoverRef}
       style={popoverStyle}
-      onClick={e => e.stopPropagation()}
       className="bg-white border border-gray-200 rounded-xl shadow-xl p-3 space-y-3"
     >
       <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wide">
@@ -131,22 +126,15 @@ export function TypeBadge({ type, allTypes }: Props) {
       <button
         ref={buttonRef}
         type="button"
-        onClick={e => {
-          e.stopPropagation()
-          setOpen(v => !v)
-        }}
-        className={`
-          inline-flex items-center gap-1
-          ${color.bg} ${color.text}
-          px-2.5 py-1 rounded-full text-xs font-semibold
-          transition hover:opacity-80 cursor-pointer
-        `}
+        onClick={() => setOpen(v => !v)}
+        aria-expanded={open}
+        title="Show matchups"
+        className="block cursor-pointer transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-[var(--dex-ink)]"
       >
-        <img src={getTypeIcon(type)} alt={type} className="h-3.5 w-3.5" />
-        {type}
+        <img src={getTypeIcon(type)} alt={type} className="h-6 [image-rendering:pixelated]" />
       </button>
 
-      {typeof document !== 'undefined' && createPortal(popover, document.body)}
+      {createPortal(popover, document.body)}
     </div>
   )
 }
