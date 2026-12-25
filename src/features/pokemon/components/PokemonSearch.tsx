@@ -1,36 +1,30 @@
-import { Input } from '@/components/ui/input'
-
 interface PokemonSearchProps {
   value: string
   onChange: (value: string) => void
+  className?: string
 }
 
-export function PokemonSearch({ value, onChange }: PokemonSearchProps) {
+export function PokemonSearch({ value, onChange, className = '' }: PokemonSearchProps) {
   return (
-    <div className="relative w-full">
-      <label className="block text-sm font-medium text-gray-700 mb-1">
-        Browse
-      </label>
+    <div className={`relative ${className}`}>
+      <input
+        aria-label="Search Pokémon by name"
+        placeholder="Search by name…"
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        className="w-full rounded border-2 border-white bg-[var(--dex-paper)] py-1 pr-8 pl-2 text-base text-[var(--dex-ink)] focus-visible:outline-2 focus-visible:outline-[var(--dex-lime)]"
+      />
 
-      <div className="relative">
-        <Input
-          placeholder="Search Pokémon by name…"
-          value={value}
-          onChange={e => onChange(e.target.value)}
-          className="pr-10"
-        />
-
-        {value.length > 0 && (
-          <button
-            type="button"
-            onClick={() => onChange('')}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-900 transition text-lg leading-none"
-            aria-label="Clear search"
-          >
-            ×
-          </button>
-        )}
-      </div>
+      {value.length > 0 && (
+        <button
+          type="button"
+          onClick={() => onChange('')}
+          className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-lg leading-none text-zinc-600"
+          aria-label="Clear search"
+        >
+          ×
+        </button>
+      )}
     </div>
   )
 }

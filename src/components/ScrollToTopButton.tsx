@@ -1,45 +1,27 @@
-'use client'
-
-import { useEffect, useState } from 'react'
+import { RefObject, useEffect, useState } from 'react'
 import { ArrowUp } from 'lucide-react'
 
-export function ScrollToTopButton() {
+export function ScrollToTopButton({ target }: { target: RefObject<HTMLElement | null> }) {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => {
-      setVisible(window.scrollY > 400)
-    }
+    const element = target.current
+    if (!element) return
+    const onScroll = () => setVisible(element.scrollTop > 400)
 
-    window.addEventListener('scroll', onScroll, { passive: true })
+    element.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
 
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+    return () => element.removeEventListener('scroll', onScroll)
+  }, [target])
 
   if (!visible) return null
 
   return (
     <button
       type="button"
-      onClick={scrollToTop}
-      className="
-        fixed bottom-5 right-5 z-50
-        h-12 w-12
-        flex items-center justify-center
-        rounded-full
-        bg-blue-600 text-white
-        shadow-lg
-        hover:bg-blue-700
-        transition
-        focus-visible:outline-none
-        focus-visible:ring-2
-        focus-visible:ring-blue-400
-      "
+      onClick={() => target.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+      className="absolute right-4 bottom-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded border-2 border-white bg-[var(--dex-ink)] text-white focus-visible:outline-2 focus-visible:outline-[var(--dex-lime)]"
       aria-label="Scroll to top"
     >
       <ArrowUp className="h-5 w-5" />

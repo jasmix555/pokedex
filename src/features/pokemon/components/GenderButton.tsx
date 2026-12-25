@@ -7,10 +7,7 @@ export function GenderButton({ gender, onGenderChange }: Props) {
   return (
     <button
       type="button"
-      onClick={e => {
-        e.stopPropagation()
-        onGenderChange(gender === 'male' ? 'female' : 'male')
-      }}
+      onClick={() => onGenderChange(gender === 'male' ? 'female' : 'male')}
       className={`w-7 h-7 rounded-full flex items-center justify-center font-bold transition border-2 ${
         gender === 'male'
           ? 'bg-blue-500 text-white border-blue-600 shadow-md'
