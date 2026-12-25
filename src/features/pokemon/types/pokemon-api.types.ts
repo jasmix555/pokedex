@@ -11,6 +11,13 @@ export interface PokemonListItem {
   url: string
 }
 
+export interface SpriteSet {
+  front_default: string | null
+  front_female: string | null
+  front_shiny: string | null
+  front_shiny_female: string | null
+}
+
 // Used when fetching individual Pokémon
 export interface PokemonResponse {
   id: number
@@ -18,14 +25,17 @@ export interface PokemonResponse {
   height: number
   weight: number
 
-  sprites: {
-    front_default: string | null
-    front_female: string | null
-    front_shiny: string | null
-    front_shiny_female: string | null
+  sprites: SpriteSet & {
     other?: {
       'official-artwork'?: {
         front_default: string | null
+      }
+    }
+    versions?: {
+      'generation-v'?: {
+        'black-white'?: {
+          animated?: SpriteSet
+        }
       }
     }
   }

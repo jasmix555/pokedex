@@ -14,6 +14,7 @@ import { getTypeColor } from '../utils/typeColor'
 import { fetchPokemonEvolutionChain } from '../api/pokemonEvolution.api'
 import { fetchPokemonByName } from '../api/pokemon.api'
 import { mapPokemon } from '../utils/mapPokemon'
+import { getSpriteUrl } from '../utils/sprites'
 import { PokemonImage } from './PokemonImage'
 import { ShinyButton } from './ShinyButton'
 import { GenderButton } from './GenderButton'
@@ -47,14 +48,6 @@ const STAT_LABELS: Record<string, string> = {
   'special-attack': 'SP.ATK',
   'special-defense': 'SP.DEF',
   speed: 'SPD',
-}
-
-function getEvolutionSpriteUrl(evoId: number, shiny: boolean, gender: 'male' | 'female'): string {
-  const base = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon'
-  if (shiny && gender === 'female') return `${base}/shiny/female/${evoId}.png`
-  if (shiny) return `${base}/shiny/${evoId}.png`
-  if (gender === 'female') return `${base}/female/${evoId}.png`
-  return `${base}/${evoId}.png`
 }
 
 export function PokemonModal({
@@ -328,7 +321,7 @@ export function PokemonModal({
                       `}
                     >
                       <PokemonImage
-                        src={getEvolutionSpriteUrl(evo.id, shiny, gender)}
+                        src={getSpriteUrl(evo.id, shiny, gender)}
                         alt={evo.name}
                         className="h-14 w-14"
                         pokemonId={evo.id}
@@ -402,7 +395,7 @@ export function PokemonModal({
                       `}
                     >
                       <PokemonImage
-                        src={getEvolutionSpriteUrl(form.id, shiny, gender)}
+                        src={getSpriteUrl(form.id, shiny, gender)}
                         alt={form.name}
                         className="h-14 w-14"
                         pokemonId={form.id}
