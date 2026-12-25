@@ -11,12 +11,11 @@ export function mapPokemon(apiPokemon: PokemonResponse): Pokemon {
   return {
     id: apiPokemon.id,
     name: apiPokemon.name,
+    species: apiPokemon.species.name,
     sprite: animated?.front_default ?? still.front_default ?? '',
     femaleSprite: animated?.front_female ?? still.front_female ?? null,
     shinySprite: animated?.front_shiny ?? still.front_shiny ?? null,
     shinyFemaleSprite: animated?.front_shiny_female ?? still.front_shiny_female ?? null,
-    image: apiPokemon.sprites.other?.['official-artwork']?.front_default
-      ?? apiPokemon.sprites.front_default ?? '',
     types: apiPokemon.types
       .sort((a, b) => a.slot - b.slot)
       .map(t => t.type.name as PokemonType),

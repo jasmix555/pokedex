@@ -1,16 +1,4 @@
 // Raw API response — mirrors PokeAPI exactly
-export interface PokemonListResponse {
-  count: number
-  next: string | null
-  previous: string | null
-  results: PokemonListItem[]
-}
-
-export interface PokemonListItem {
-  name: string
-  url: string
-}
-
 export interface SpriteSet {
   front_default: string | null
   front_female: string | null
@@ -22,15 +10,9 @@ export interface SpriteSet {
 export interface PokemonResponse {
   id: number
   name: string
-  height: number
-  weight: number
+  species: { name: string }
 
   sprites: SpriteSet & {
-    other?: {
-      'official-artwork'?: {
-        front_default: string | null
-      }
-    }
     versions?: {
       'generation-v'?: {
         'black-white'?: {

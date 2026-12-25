@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
-import { getSpriteUrl } from '../utils/sprites'
+import { animatedSprite, plainSprite } from '../utils/sprites'
 
 interface PokemonImageProps {
   src?: string | null
@@ -15,10 +15,8 @@ export function PokemonImage({ src, alt, className, pokemonId }: PokemonImagePro
     ...new Set(
       [
         src,
-        pokemonId ? getSpriteUrl(pokemonId) : null,
-        pokemonId
-          ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonId}.png`
-          : null,
+        pokemonId ? animatedSprite(pokemonId) : null,
+        pokemonId ? plainSprite(pokemonId) : null,
       ].filter(Boolean) as string[]
     ),
   ]

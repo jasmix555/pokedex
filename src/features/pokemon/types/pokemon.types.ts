@@ -23,22 +23,14 @@ export interface PokemonStat {
   value: number
 }
 
-export interface EvolutionNode {
-  name: string
-  id: number
-}
-
-
 export interface Pokemon {
   id: number
   name: string
-  image: string
+  species: string
   sprite?: string
   femaleSprite?: string | null
-  shinySprite?: string | null       // add
-  shinyFemaleSprite?: string | null // add
+  shinySprite?: string | null
+  shinyFemaleSprite?: string | null
   types: PokemonType[]
   stats: PokemonStat[]
-  evolvesFrom?: EvolutionNode | null
-  evolutions?: EvolutionNode[]
 }
