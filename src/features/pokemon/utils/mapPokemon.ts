@@ -1,14 +1,20 @@
 import { PokemonResponse } from '../types/pokemon-api.types'
 import { Pokemon, PokemonType } from '../types/pokemon.types'
+import { reducedMotion } from './sprites'
 
 export function mapPokemon(apiPokemon: PokemonResponse): Pokemon {
+  const still = apiPokemon.sprites
+  const animated = reducedMotion
+    ? undefined
+    : still.versions?.['generation-v']?.['black-white']?.animated
+
   return {
     id: apiPokemon.id,
     name: apiPokemon.name,
-    sprite: apiPokemon.sprites.front_default ?? '',
-    femaleSprite: apiPokemon.sprites.front_female ?? null,
-    shinySprite: apiPokemon.sprites.front_shiny ?? null,           // add
-    shinyFemaleSprite: apiPokemon.sprites.front_shiny_female ?? null, // add
+    sprite: animated?.front_default ?? still.front_default ?? '',
+    femaleSprite: animated?.front_female ?? still.front_female ?? null,
+    shinySprite: animated?.front_shiny ?? still.front_shiny ?? null,
+    shinyFemaleSprite: animated?.front_shiny_female ?? still.front_shiny_female ?? null,
     image: apiPokemon.sprites.other?.['official-artwork']?.front_default
       ?? apiPokemon.sprites.front_default ?? '',
     types: apiPokemon.types
