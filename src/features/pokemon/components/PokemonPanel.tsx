@@ -1,9 +1,10 @@
 import { ReactNode, useEffect, useState } from 'react'
 
-import { Pokemon } from '../types/pokemon.types'
+import { Pokemon, PokemonType } from '../types/pokemon.types'
 import { fetchPokemonById } from '../api/pokemon.api'
 import { DexEntry, fetchEvolutionChain, fetchSpecies, toDexEntry } from '../api/pokemonEvolution.api'
 import { mapPokemon } from '../utils/mapPokemon'
+import { getDefensiveMatchups } from '../utils/typeChart'
 import { POKE_BALL, fallbackTo, plainSprite, stillSprite } from '../utils/sprites'
 import { PokemonImage } from './PokemonImage'
 import { ShinyButton } from './ShinyButton'
@@ -166,7 +167,7 @@ export function PokemonPanel({ selectedId, onSelect }: Props) {
             </h2>
             <div className="flex flex-wrap items-center gap-2">
               {pokemon.types.map(type => (
-                <TypeBadge key={type} type={type} allTypes={pokemon.types} />
+                <TypeBadge key={type} type={type} />
               ))}
               {pokemon.shinySprite && <ShinyButton shiny={shiny} onShinyChange={setShiny} />}
               {pokemon.cry && <CryButton src={pokemon.cry} />}
@@ -199,6 +200,10 @@ export function PokemonPanel({ selectedId, onSelect }: Props) {
                 ))}
               </dd>
             </dl>
+          </Section>
+
+          <Section title="Type matchups">
+            <Matchups types={pokemon.types} />
           </Section>
 
           <Section title="Base stats">
@@ -242,6 +247,34 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       </h3>
       {children}
     </section>
+  )
+}
+
+function Matchups({ types }: { types: PokemonType[] }) {
+  const { weaknesses, resistances, immunities } = getDefensiveMatchups(types)
+  const rows = [
+    ['Weak to', weaknesses],
+    ['Resists', resistances],
+    ['Immune to', immunities],
+  ] as const
+
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-3 text-sm">
+      {rows.map(([label, list]) => list.length > 0 && (
+        <div key={label} className="contents">
+          {/* As tall as a badge, so the label centres on the first row */}
+          <dt className="leading-6">{label}</dt>
+          {/* Fixed-width cells keep the badges in the same columns in every row */}
+          <dd className="grid grid-cols-[repeat(auto-fill,6.25rem)] gap-x-2 gap-y-1">
+            {list.map(({ type, multiplier }) => (
+              <span key={type} className="flex items-center gap-1 text-xs">
+                <TypeBadge type={type} />×{multiplier}
+              </span>
+            ))}
+          </dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
